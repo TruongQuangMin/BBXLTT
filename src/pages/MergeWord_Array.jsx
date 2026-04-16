@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { fetchSheetAsObjects } from "../utils/sheets";
 import { generateDocxFromTemplate } from "../utils/docx";
 import { pickFolderOnce, saveBlobToFolder } from "../utils/saveFolder";
-import ActionPanel from "../components/Index";
+import ActionPanel from "../components/Export";
 import ReactLoading from "react-loading";
 
 export default function MergeWord() {
@@ -16,6 +16,9 @@ export default function MergeWord() {
     items: []
   };
 
+  // Hàm gửi dữ liệu chọn sheet và thời gian của sheet Unpivot
+  // Gợi ý: Dùng timout để cập nhật dữ liệu trước khi lấy dữ liệu từ sheet Unpivot.
+
   const exportAllRowsToFolder = async () => {
     setLoading(true);
     try {
@@ -25,8 +28,9 @@ export default function MergeWord() {
       }
 
       const spreadsheetId = "1nQGHJCOyHoVWnPjirJNMZgV8cahJKyZJKPysjGyynCA";
-      // const sheetName = "Unpivot";
-      const sheetName = "Un-LMY";
+      const sheetName = "Unpivot";
+
+
 
       //Lấy dữ liệu từ Google Sheet
       const rows = await fetchSheetAsObjects({ spreadsheetId, sheetName });
@@ -46,6 +50,8 @@ export default function MergeWord() {
         var THT = "";
         var toTruong = "";
         var donVi = "";
+        var sep = "";
+        var chucvu = "";
 
         // console.log(soBBHienTai, soBBKeTiep, soBBHienTai != soBBKeTiep, data.length, loop.items.length);
         // console.log(r, r2);
@@ -53,12 +59,11 @@ export default function MergeWord() {
 
         // Xử lý thông tin vật tư và đơn vị tính
         const donviTinh = r["Loại vật tư"] || "";
+        const match = donviTinh.match(/^(.*)\s+\(([^()]*)\)$/);
 
-
-        if (donviTinh && donviTinh.includes("(")) {
-          donVi = donviTinh.split("(")[1].split(")")[0];
-        }
-        const vatTu = donviTinh.split("(")[0].trim(); // Lấy phần trước dấu ngoặc và loại bỏ khoảng trắng
+        // Nếu có khớp, match[1] sẽ là phần vật tư, match[2] sẽ là phần đơn vị tính
+        const vatTu = match ? match[1].trim() : donviTinh.trim();
+        donVi = match ? match[2].trim() : "";
 
         // Xử lý thông tin ngày tháng
         const ngayThang = r["Ngày"];
@@ -67,15 +72,36 @@ export default function MergeWord() {
         const nam = ngayThang ? ngayThang.split("/")[2] : "";
 
         //
-        if (r["TTHT"] == "VTH") {
-          THT = "Vị Thanh";
+        if (r["TTHT"] == "THT3") {
+          THT = "3";
           toTruong = "Nguyễn Minh Anh";
+          sep = "Kim Hồng Vi Phúc";
+          chucvu = "Q.Giám đốc";
         } else if (r["TTHT"] == "THT4") {
           THT = "4";
           toTruong = "Nguyễn Việt Sử";
-        } else if (r["TTHT"] == "NBY") {
-          THT = "Ngã Bảy";
-          toTruong = "Tiêu Thanh Thuấn";
+          sep = "Kim Hồng Vi Phúc";
+          chucvu = "Q.Giám đốc";
+        } else if (r["TTHT"] == "THT5") {
+          THT = "5";
+          toTruong = "Lê Minh Nguyên Triều";
+          sep = "soctrang";
+          chucvu = "P.Giám đốc";
+        } else if (r["TTHT"] == "THT6") {
+          THT = "6";
+          toTruong = "Trần Quốc Thắng";
+          sep = "soctrang";
+          chucvu = "P.Giám đốc";
+        } else if (r["TTHT"] == "THT1") {
+          THT = "1";
+          toTruong = "Nguyễn Trình Thế Tính";
+          sep = "CANTHO";
+          chucvu = "P.Giám đốc";
+        } else if (r["TTHT"] == "THT2") {
+          THT = "2";
+          toTruong = "Lê Thế Minh";
+          sep = "CANTHO";
+          chucvu = "P.Giám đốc";
         }
 
         console.log("THT", r["TTHT"]);
@@ -85,6 +111,7 @@ export default function MergeWord() {
         // Thêm thông tin vào mảng items của loop
         loop.items.push({
           STT: stt,
+          DATE: r["Ngày"],
           DIEMDAU: r["Điểm đầu"],
           DIEMCUOI: r["Điểm cuối"],
           VATTU: vatTu,
@@ -109,6 +136,9 @@ export default function MergeWord() {
             NAM: nam,
             HATANG: THT,
             TOTRUONG: toTruong,
+            SEP: sep,
+            CHUCVU: chucvu,
+            KYTEN: chucvu.toUpperCase(),
             items: loop.items,
           }
 
@@ -118,7 +148,7 @@ export default function MergeWord() {
           });
 
           //Tạo tên file an toàn
-          const fileName = `BBXLTT_${r["Stt"]}.docx`;
+          const fileName = `BBNT_${r["Stt"]}.docx`;
           await saveBlobToFolder(folderRef.current, fileName, blob);
 
           data = []; // Xóa dữ liệu cũ trong mảng

@@ -65,9 +65,9 @@ export default function VatTuForm() {
 
   // Lấy số biên bản mới nhất từ dữ liệu Unpivot để tự động điền vào form
   const getLastEntry = (data) => {
-    if (!data || data.length === 0) return null;
+    if (!data || data.length === 0) return { sbb: 1, stt: 1 };
     const lasted = data.at(-1); // Lấy phần tử cuối cùng của mảng
-    const stt = Number(lasted["Stt"] || 0); // Lấy giá trị số từ cột "Stt", mặc định là 0 nếu không có
+    const stt = Number(lasted["Stt"] || 0) + 1; // Lấy giá trị số từ cột "Stt", mặc định là 0 nếu không có
     const sbb = Number((lasted["Số BB"]?.match(/^([^/]+)/))?.[1] || 0);   // Regex để lấy phần số trước dấu "/"
 
     // console.log("Số BB mới nhất từ dữ liệu Unpivot:", lasted["Stt"]);
@@ -298,6 +298,7 @@ export default function VatTuForm() {
     setStatus("loading");
     setErrMsg("");
 
+
     // Chuẩn bị dữ liệu payload
     const payload = {
       stt: form.stt, ttht: form.ttht, ngay: form.ngay, soBB: form.soBB,
@@ -378,7 +379,7 @@ export default function VatTuForm() {
           </div>
           <div className="d-flex flex-column" style={{ lineHeight: 1 }}>
             <div className="fw-semibold" style={{ fontSize: 15 }}>Nhập thông tin vật tư</div>
-            <div className="opacity-75" style={{ fontSize: 12 }}>Biên bản xử lý thông tin</div>
+            <div className="opacity-75" style={{ fontSize: 12 }}>Biên bản nghiệm thu</div>
           </div>
         </div>
 
@@ -426,7 +427,7 @@ export default function VatTuForm() {
                     value={form.stt} onChange={e => set("stt", e.target.value)} placeholder="Tự động điền STT" disabled />
                 </div>
                 <div className="col-6 col-md-4">
-                  <label className="form-label small fw-medium">Tổ Hạ Tầng <span className="text-danger">*</span></label>
+                  <label className="form-label small fw-medium">Tổ Hạ Tầng<span className="text-danger">*</span></label>
                   <select
                     required
                     className="form-control form-control-sm"
@@ -552,7 +553,7 @@ export default function VatTuForm() {
 
                   {/* Nội dung - bản đồ hoặc thông báo lỗi */}
                   <div className="p-3">
-                      <div style={{ height: 360, minHeight: 360 }} ref={mapContainerRef} />
+                    <div style={{ height: 360, minHeight: 360 }} ref={mapContainerRef} />
                   </div>
 
                   {/* Footer dialog - hiển thị tọa độ và nút xác nhận */}
@@ -666,17 +667,32 @@ export default function VatTuForm() {
             {/* ── Tóm tắt ── */}
             {/* Hiển thị danh sách vật tư đã chọn dưới dạng badge */}
             {form.items.some(i => i.name && i.quantity) && (
-              <div className="alert alert-info py-2 px-3 d-flex flex-wrap align-items-center gap-2 mb-4">
-                <span className="fw-semibold small">Tóm tắt:</span>
-                {form.items.filter(i => i.name && i.quantity).map(i => (
-                  <span key={i.id} className="badge bg-white text-primary border border-primary-subtle fw-normal"
-                    style={{ fontSize: 12 }}>
-                    {i.name}: <strong>{Number(i.quantity).toLocaleString("vi-VN")}</strong>
-                  </span>
-                ))}
+              <div className="alert alert-info py-2 px-3 mb-4 overflow-hidden">
+                <div className="d-flex flex-wrap align-items-center gap-2">
+                  <span className="fw-semibold small flex-shrink-0">Tóm tắt:</span>
+
+                  {form.items
+                    .filter(i => i.name && i.quantity)
+                    .map(i => (
+                      <span
+                        key={i.id}
+                        className="badge bg-white text-primary border border-primary-subtle fw-normal text-start"
+                        style={{
+                          fontSize: 12,
+                          maxWidth: "220px",
+                          whiteSpace: "normal",
+                          wordBreak: "break-word",
+                          overflowWrap: "anywhere",
+                          lineHeight: 1.4,
+                          padding: "8px 10px"
+                        }}
+                      >
+                        {i.name}: <strong>{Number(i.quantity).toLocaleString("vi-VN")}</strong>
+                      </span>
+                    ))}
+                </div>
               </div>
             )}
-
             {/* ── Trạng thái gửi ── */}
             {/* Thông báo thành công */}
             {status === "success" && (

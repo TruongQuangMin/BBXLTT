@@ -2,8 +2,10 @@ import { useState } from 'react'
 import reactLogo from './assets/react.svg'
 import viteLogo from '/vite.svg'
 import './App.css'
-import MergeWord from './pages/MergeWord_Array'
+// import MergeWord from './pages/MergeWord_Array'
+import MergeWord from './components/Index'
 import Form from './pages/Form'
+import Export from './pages/MergeWord_Array'
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 
@@ -44,6 +46,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<MergeWord />} />
         <Route path="/form" element={<Form />} />
+        <Route path="/bienban" element={<Export />} />
       </Routes>
     </BrowserRouter>
   );
