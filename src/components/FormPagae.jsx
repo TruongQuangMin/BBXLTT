@@ -666,33 +666,58 @@ export default function VatTuForm() {
 
             {/* ── Tóm tắt ── */}
             {/* Hiển thị danh sách vật tư đã chọn dưới dạng badge */}
-            {form.items.some(i => i.name && i.quantity) && (
-              <div className="alert alert-info py-2 px-3 mb-4 overflow-hidden">
-                <div className="d-flex flex-wrap align-items-center gap-2">
-                  <span className="fw-semibold small flex-shrink-0">Tóm tắt:</span>
+           {/* Hiển thị danh sách vật tư đã chọn */}
+{form.items.some(i => i.name && i.quantity) && (
+  <div className="alert alert-info py-2 px-3 mb-4 overflow-hidden">
+    <div className="fw-semibold small mb-2">Tóm tắt:</div>
 
-                  {form.items
-                    .filter(i => i.name && i.quantity)
-                    .map(i => (
-                      <span
-                        key={i.id}
-                        className="badge bg-white text-primary border border-primary-subtle fw-normal text-start"
-                        style={{
-                          fontSize: 12,
-                          maxWidth: "220px",
-                          whiteSpace: "normal",
-                          wordBreak: "break-word",
-                          overflowWrap: "anywhere",
-                          lineHeight: 1.4,
-                          padding: "8px 10px"
-                        }}
-                      >
-                        {i.name}: <strong>{Number(i.quantity).toLocaleString("vi-VN")}</strong>
-                      </span>
-                    ))}
-                </div>
+    {/* Mobile: hiển thị dạng list */}
+    <div className="d-block d-sm-none">
+      <div className="d-flex flex-column gap-2">
+        {form.items
+          .filter(i => i.name && i.quantity)
+          .map(i => (
+            <div
+              key={i.id}
+              className="bg-white text-primary border border-primary-subtle rounded px-2 py-2"
+              style={{
+                fontSize: 12,
+                lineHeight: 1.4
+              }}
+            >
+              <div style={{ wordBreak: "break-word" }}>{i.name}</div>
+              <div className="fw-semibold text-dark">
+                {Number(i.quantity).toLocaleString("vi-VN")}
               </div>
-            )}
+            </div>
+          ))}
+      </div>
+    </div>
+
+    {/* Desktop: hiển thị badge */}
+    <div className="d-none d-sm-flex flex-wrap align-items-center gap-2">
+      {form.items
+        .filter(i => i.name && i.quantity)
+        .map(i => (
+          <span
+            key={i.id}
+            className="badge bg-white text-primary border border-primary-subtle fw-normal text-start"
+            style={{
+              fontSize: 12,
+              maxWidth: "220px",
+              whiteSpace: "normal",
+              wordBreak: "break-word",
+              overflowWrap: "anywhere",
+              lineHeight: 1.4,
+              padding: "8px 10px"
+            }}
+          >
+            {i.name}: <strong>{Number(i.quantity).toLocaleString("vi-VN")}</strong>
+          </span>
+        ))}
+    </div>
+  </div>
+)}
             {/* ── Trạng thái gửi ── */}
             {/* Thông báo thành công */}
             {status === "success" && (
